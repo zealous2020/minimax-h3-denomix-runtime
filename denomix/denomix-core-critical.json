@@ -1,0 +1,13 @@
+{
+  "main.py": "8fc2cafc8e19e6e4b9134a2f6eba70b0e93d9d341dde01a40534dca89ca11727",
+  "comfyui_version.py": "5e326d15caa431382c5f369ee4489b7d8c5954a90deb7809bf35a368a63d58b8",
+  "comfy/model_sampling.py": "8afdc665272589a567792bb652389df7d4a83f69574c2b7e5b3d533d55592990",
+  "comfy/ldm/minimax/model.py": "0d5edcf32b4b98d704eaa51de60ed71f507d0c7d9845947f566647dc76fb8dfe",
+  "comfy_extras/nodes_minimax_h3.py": "62ec72d4f3b879640dbd41b959a6c1112a82b77478509323094f49dae17fffdb",
+  "comfy/ops.py": "e13f918c6a64f1dc2b9ce836868734396849db3eeb80313579afbfa90dd6ae89",
+  "comfy/samplers.py": "f2c264ca9d394612f828e3ffe167c856a278a10e1711b269f0ba65dccb66393f",
+  "comfy/model_base.py": "3f1cfa32c1e863f7ec69c2a596d7b322a7d1506daa1e2bd78c8b8c21c3fbb471",
+  "comfy/cli_args.py": "70be4fb6830ccd7e43df06330f6da31f76c0ad11ee135d04913f5d8c1d9f4cde",
+  "comfy/model_management.py": "67670a45dec7776b67c6cf68dada57ff82694e874ed7f9be4310de2719465609",
+  "comfy/quant_ops.py": "196e45349f46e5ca69f6b2251bbe01d4f8eb5d26f8ad38d62b1c002d80fb2089"
+}

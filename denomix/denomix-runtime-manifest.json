@@ -1,0 +1,126 @@
+{
+  "comfyui_version": "0.37.0",
+  "schema": 1,
+  "title": "DenoMix v3 .8+2 runtime requirements",
+  "bundle": "denomix",
+  "source": {
+    "url": "https://codeload.github.com/Comfy-Org/ComfyUI/zip/73c9bad4d21e7addbe1d13bc92eee0f1431b017d",
+    "revision": "73c9bad4d21e7addbe1d13bc92eee0f1431b017d",
+    "sha256": "a6bc4df3ffef9bbf734f96c2038381fe2415abe1b8b7b72e38ca3e3caf97b8ae",
+    "bytes": 13201561
+  },
+  "wheels": {
+    "torch": "https://download-r2.pytorch.org/whl/cu130/torch-2.13.0+cu130-cp311-cp311-manylinux_2_28_x86_64.whl#sha256=794664c05a3470a5e738447b54495cc6bbf1efca48bf2794270a897d9f4356c4",
+    "kitchen": {
+      "version": "0.2.35",
+      "url": "https://files.pythonhosted.org/packages/e8/66/7c84f5cbbd74d69e1f0a0945258c50948fc2c96c67d7a5b61ab844305be5/comfy_kitchen-0.2.35-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "abdda98303c47f334d8ebdad56271caa5622d8517f156906087e4855ade79299"
+    },
+    "aimdo": "https://files.pythonhosted.org/packages/5d/18/807dd84d80469c9620928429911b9ff04c699e8b47204423a8804ac3f09d/comfy_aimdo-0.5.5-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=7a4dc76831273a2f837f67cf49c9e507e778b19aff17e6ef8a34a6e9694fd86a",
+    "torchvision": {
+      "version": "0.28.0+cu130",
+      "url": "https://download-r2.pytorch.org/whl/cu130/torchvision-0.28.0%2Bcu130-cp311-cp311-manylinux_2_28_x86_64.whl",
+      "sha256": "67893cf4fb4ace73da60968637b1eb6bbd8cb3226995f12322ec0041fbae98a1",
+      "bytes": 7670784
+    },
+    "torchaudio": {
+      "version": "2.11.0+cu130",
+      "url": "https://download-r2.pytorch.org/whl/cu130/torchaudio-2.11.0%2Bcu130-cp311-cp311-manylinux_2_28_x86_64.whl",
+      "sha256": "f6e1e3ab31abfa81f5c8801a0eab769d5308514dc644bb39dcf0a9057f364f16",
+      "bytes": 1728351
+    }
+  },
+  "custom_nodes": [
+    {
+      "name": "comfyui-deno-custom-nodes",
+      "version": "0.7.127",
+      "repository": "https://github.com/Deno2026/comfyui-deno-custom-nodes",
+      "source_revision": "dd5583790677ef7b78e2eac6b32ffd73e0284143",
+      "archive_sha256": "242a70b33703fa56ab775165ade3982d9b1b4f3683b5f0c0f05a7ffd98cbc109",
+      "archive_bytes": 31747520
+    },
+    {
+      "name": "ComfyUI-KJNodes",
+      "version": "1.5.0",
+      "repository": "https://github.com/kijai/ComfyUI-KJNodes",
+      "source_revision": "3f20054214fec9f9234fd3841ae6f1e4287948f6",
+      "archive_sha256": "8725a0aab104160588fadcb1d794befb5d91acf34a3e94a3ee0da652313956b4",
+      "archive_bytes": 1117608
+    },
+    {
+      "name": "ComfyUI-VideoHelperSuite",
+      "version": "1.7.9",
+      "repository": "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite",
+      "source_revision": "115de7a9d9e34410cffb9ecfd268e993b11a50fb",
+      "archive_sha256": "3c17c20e1a48fc5bb245a4f059d8baf150885cfa16b6d12da3e2e1890e501c56",
+      "archive_bytes": 116105
+    },
+    {
+      "name": "Comfyui_Minimax_h3_latent_Upscaler",
+      "version": "git-6a4b191e",
+      "repository": "https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler",
+      "source_revision": "6a4b191e8af583b7c097f564690325f91d18c2e2",
+      "archive_sha256": "60f930196e2637dd90374ec004f21cbafce0e0d18e43cd08c6119362b97a1575",
+      "archive_bytes": 8881607
+    }
+  ],
+  "historical_0_7_95": {
+    "custom_nodes": [
+      {
+        "repository": "https://github.com/Deno2026/comfyui-deno-custom-nodes",
+        "version": "0.7.95",
+        "license": "GPL-3.0",
+        "destination": "ComfyUI/custom_nodes/comfyui-deno-custom-nodes",
+        "source_sha256": {
+          "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+          "__init__.py": "fb94fc9c69f273ec16fa8f3de74ee0bc2bacf0fec3cfc99b3f74d37c4df8fde4",
+          "deno_advanced_image_source_loader.py": "c869d4a0bb3e3defb9b6ed2384a75421494f0142d151c8fb6411f3a67c83ff73",
+          "deno_audio_analysis_finalize.py": "04e3f45c06ed85802eb2c7d814dc1c513191c629d1716a4e3ec68cbeada0ddb4",
+          "deno_audio_transcript.py": "9c7181f9de716920b649e1c1b9c81d2d9ccf820f3e9687c1c3b96ac923409aef",
+          "deno_bernini_prompt_guide.py": "6e75ba4f86886f64456363b3c8502e813f2e6d057795ad3aa9cb9ba5f0cbb315",
+          "deno_ideogram_director.py": "9fbb6288f071a9bb39ac270cc21a3d28f810f938c12ce1b569c3aeefaae7352d",
+          "deno_image_compare.py": "6fbfa0c95a42a22ce41b7ee1b21acee4a748054bdbbebf9d1b7f5b346fe6dc87",
+          "deno_local_llm_refiner.py": "2e2b3a9f7a742e322fc8b31afeeef130a0e2a0e6a239f9229ccefbef405e8c39",
+          "deno_ltx23_preset_loader.py": "eaf2e455fedc789d67e6c9b8228db4843e830c4447d0c3458081c7b1eff247e7",
+          "deno_ltx_model_downloader.py": "0ed90d35b39818ff088f0abdf3e248bd67917559e911fca39090744fdd500f39",
+          "deno_ltx_multi_lora_loader.py": "9ccebef3f1eac22e94dac8ad25abfef1d208aff6299a1537f4633321db71b1f1",
+          "deno_ltx_prompt_guide.py": "a12c4cfdc28cf86fb6f222b44c902114b719bbfb22b69de55e83f3740dd7f516",
+          "deno_ltx_sequencer_plus.py": "b19cc2a838609c51c834a36c88e11c0b058b7e44b35b1d559cbf0e387d309f31",
+          "deno_ltx_tiled_nodes.py": "490db6734360379a8427b987675aea350df19d740e4a6ddae0c6d015d456ca18",
+          "deno_ltx_tiling.py": "13c38e17e7a3e10ab6027a7cf9783218eeddd104b0b6609bab5f67eef39622be",
+          "deno_minimax_h3_acc_loader.py": "dc3555071e6280a31626426a5c3fbbed709cabd046fa39a0da662ce41ce98328",
+          "deno_minimax_h3_pdd_core.py": "892a1347f4e5d0c502c331dbb87f898f02ec15be5b25ded4abda4c9828f4d860",
+          "deno_minimax_h3_reference.py": "037e75ab5c9a833c873d9e7713ecbf0c3a6bd873e4110f8fad3af8b9248700bb",
+          "deno_multi_image_board.py": "5a4eb4e835b29c0065b34549450faf6181d5c974a8dba67fd49b4637365a0de3",
+          "deno_multi_lora_loader.py": "8e47040d2143eb02bc48c016ef62f15e88e50d2ac62c284e16cfda1af0d09ebd",
+          "deno_node_metadata.py": "9f65c08a02b0782aea4be86d54702ea2e72ad5af739b6f4554301316f497531f",
+          "deno_resolution_common.py": "99d75ef7792c61712f521f7253de8a788cd37c7c9591ec2f34c1df2eb721e02e",
+          "deno_rtx_vfx_easy_upscale.py": "f6fd933390b53f506d90588b6af68e3da964abec302c2c4368b4de18d5d9f953",
+          "deno_rtx_vfx_runtime.py": "e30565ea298a055c77ce40217f75fd6a468d2ebac3497a252a12b10e5cbbd583",
+          "deno_rtx_vfx_video_finisher.py": "5c0fba8fde2c13f134a53a84a7ede4737de22645d15c35c91a2b77ad686f6be0",
+          "deno_sos_report.py": "7149f564fcc9caab6383f8aff3bfb97ce238d557d101ff67908f1f11c35e3f1a",
+          "deno_text_encoder_unload.py": "b25e8797e1da8a32f5e881b296e9c4f34026a185ecbb3b28474ed61f1d17819e",
+          "deno_translate_engine.py": "d3cf5e697d1f865122a9bced4a23f4deffa4b9d194f60bd68a9e61505d8c81c0",
+          "deno_video_compare.py": "48d5af99a96b4e199b991b75adbd8cbfa0dba26f6c82b7bb7371dc3c9509caa7",
+          "deno_video_preview.py": "029bba3699ad919b75f0f7f952bec37ab72cf57bb40d547f99258de4a8457113",
+          "prestartup_script.py": "ca80e15293a40f63c99227c04b685de0f0ff02455eb03d36e03351e038ec1e36",
+          "pyproject.toml": "7af294feca7efba3755404981034fa0e4aa0712d0fffc2892bfdcede35df200b",
+          "requirements.txt": "16d59214bcf552fffe6136bb2d799a1bdec4fac82d28bd51b21721a5a9e1a421"
+        }
+      }
+    ],
+    "custom_node_archive": {
+      "repository": "https://github.com/Deno2026/comfyui-deno-custom-nodes",
+      "version": "0.7.95",
+      "url": "https://github.com/Deno2026/comfyui-deno-custom-nodes/archive/refs/tags/v0.7.95.zip",
+      "bytes": 26039220,
+      "sha256": "eeaec5bbdb04798a36fbdcc1c4096ae8c5c04337bf54606fd6e83e3fdd6ca1e8"
+    }
+  },
+  "planned_versions": {
+    "comfyui": "0.37.0",
+    "torch": "2.13.0+cu130"
+  },
+  "ready_to_install": true,
+  "unresolved": "Immutable source revision, archive SHA256 and byte size required for each observed custom node; LBH version also unknown."
+}
