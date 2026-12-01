@@ -19,7 +19,10 @@ jobs:
         run: |
           set -eux
           df -h /
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          for d in /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost; do
+            sudo rm -rf "$d" &
+          done
+          wait
           docker system prune -af || true
           df -h /
 

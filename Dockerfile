@@ -5,7 +5,7 @@ LABEL org.opencontainers.image.description="Prebaked open-source ComfyUI + PyTor
 LABEL org.opencontainers.image.licenses="MIT"
 
 RUN --mount=type=bind,source=.,target=/mnt/buildctx,readonly <<'DOCKER_PREBAKE_SH'
-set -euxo pipefail
+set -eux
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
