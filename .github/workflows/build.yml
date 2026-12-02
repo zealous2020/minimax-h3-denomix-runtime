@@ -29,6 +29,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
         with:
@@ -36,48 +39,49 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build single-arch linux/amd64 image
+      - name: Build and push single-arch linux/amd64 slim zstd image
         env:
           DOCKER_BUILDKIT: "1"
           BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
         run: |
           set -euxo pipefail
-          IMAGE_TAG="ghcr.io/zealous2020/minimax-h3-denomix-runtime:cu130-v1"
+          IMAGE_TAG="ghcr.io/zealous2020/minimax-h3-denomix-runtime:cu130-slim-zstd-v2"
           docker buildx build \
             --platform linux/amd64 \
             --provenance=false \
             --sbom=false \
-            --load \
+            --metadata-file /tmp/build-metadata.json \
             --label "org.opencontainers.image.source=https://github.com/zealous2020/minimax-h3-denomix-runtime" \
-            -t "${IMAGE_TAG}" \
+            --output "type=image,name=${IMAGE_TAG},push=true,compression=zstd,compression-level=11,force-compression=true,oci-mediatypes=true" \
             .
-          df -h /
-          docker image inspect "${IMAGE_TAG}" --format 'Uncompressed Size={{.Size}} Architecture={{.Architecture}} Os={{.Os}} WorkingDir={{.Config.WorkingDir}} Cmd={{json .Config.Cmd}}'
+          cat /tmp/build-metadata.json
+          DIGEST="$(python3 -c 'import json; print(json.load(open("/tmp/build-metadata.json"))["containerimage.digest"])')"
+          REPO_DIGEST="ghcr.io/zealous2020/minimax-h3-denomix-runtime@${DIGEST}"
+          echo "REPO_DIGEST=${REPO_DIGEST}" >> "${GITHUB_ENV}"
+          echo "IMAGE_TAG=${IMAGE_TAG}" >> "${GITHUB_ENV}"
 
-      - name: Verify prebaked payload and base SSH/env preservation
+      - name: Pull pushed zstd digest and verify runtime invariants
         run: |
           set -euxo pipefail
-          IMAGE_TAG="ghcr.io/zealous2020/minimax-h3-denomix-runtime:cu130-v1"
-          docker run --rm "${IMAGE_TAG}" /bin/bash -euxc '
+          docker pull "${REPO_DIGEST}"
+          docker image inspect "${REPO_DIGEST}" --format 'Inspect Size={{.Size}} Architecture={{.Architecture}} Os={{.Os}} WorkingDir={{.Config.WorkingDir}} Cmd={{json .Config.Cmd}}'
+          docker run --rm "${REPO_DIGEST}" /bin/bash -euxc '
             test "$(pwd)" = "/workspace"
             test -z "$(ls -A /workspace)"
             stat -c "%a %U:%G %n" /opt/minimax-denomix-prebake /opt/minimax-denomix-prebake/manifest.json /opt/minimax-denomix-prebake/runtime-tree.tar
             test "$(stat -c "%a %u:%g" /opt/minimax-denomix-prebake)" = "755 0:0"
             test "$(stat -c "%a %u:%g" /opt/minimax-denomix-prebake/manifest.json)" = "644 0:0"
             test "$(stat -c "%a %u:%g" /opt/minimax-denomix-prebake/runtime-tree.tar)" = "644 0:0"
+            for hk in /etc/ssh/ssh_host_*; do test ! -e "$hk"; done
+            ssh-keygen -A
+            test -s /etc/ssh/ssh_host_ed25519_key.pub
             cat /opt/minimax-denomix-prebake/manifest.json
             python3 --version
             gcc --version | head -n 1
             ffprobe -version | head -n 1
+            echo "ROOTFS_UNCOMPRESSED_BYTES=$(du -sxb / | cut -f1)"
           '
-
-      - name: Push image to GHCR and print immutable digest
-        run: |
-          set -euxo pipefail
-          IMAGE_TAG="ghcr.io/zealous2020/minimax-h3-denomix-runtime:cu130-v1"
-          docker push "${IMAGE_TAG}"
-          REPO_DIGEST="$(docker image inspect "${IMAGE_TAG}" --format '{{index .RepoDigests 0}}')"
           echo "PUSHED_REPO_DIGEST=${REPO_DIGEST}"
-          echo "### Pushed Image" >> "${GITHUB_STEP_SUMMARY}"
+          echo "### Pushed Slim zstd Image" >> "${GITHUB_STEP_SUMMARY}"
           echo "- Tag: \`${IMAGE_TAG}\`" >> "${GITHUB_STEP_SUMMARY}"
           echo "- Digest: \`${REPO_DIGEST}\`" >> "${GITHUB_STEP_SUMMARY}"

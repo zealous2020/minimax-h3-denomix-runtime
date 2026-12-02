@@ -1,3 +1,8 @@
+# Build and push from the infra/direct_upstream context directory:
+#   DOCKER_BUILDKIT=1 BUILDX_NO_DEFAULT_ATTESTATIONS=1 docker buildx build \
+#     --platform linux/amd64 --provenance=false --sbom=false \
+#     --output type=image,name=ghcr.io/zealous2020/minimax-h3-denomix-runtime:cu130-slim-zstd-v2,push=true,compression=zstd,compression-level=11,force-compression=true,oci-mediatypes=true \
+#     -f denomix/Dockerfile .
 FROM docker.io/pytorch/pytorch@sha256:60f22fb80755fd0b470fb47928dbd55816aa9f847edd95cf43c93253507a9ddf
 
 LABEL org.opencontainers.image.source="https://github.com/zealous2020/minimax-h3-denomix-runtime"
@@ -636,3 +641,184 @@ PY
 
 rm -rf /workspace/h3-experiment /tmp/denomix-prebake-stage /root/.cache /tmp/* /var/tmp/*
 DOCKER_PREBAKE_SH
+
+# Prune ~5.3 GB of unused duplicate PyTorch/CUDA conda packages from /opt/conda
+# while preserving the exact Python 3.11 interpreter, stdlib, C headers, SSL
+# certs, shared libs, and pip/venv bootstrap referenced by venv/pyvenv.cfg.
+RUN <<'DOCKER_PRUNE_CONDA_SH'
+set -eux
+
+python3 -B - <<'PRUNE_PY'
+import shutil
+from pathlib import Path
+
+
+def rm_any(p: Path) -> None:
+    if p.is_symlink() or p.is_file():
+        p.unlink()
+    elif p.is_dir():
+        shutil.rmtree(p)
+
+
+conda = Path('/opt/conda')
+for rel in ('pkgs', '_conda', 'conda-meta'):
+    rm_any(conda / rel)
+
+for exe in (
+    'uv', 'uvx', 'lintrunner', 'mamba', 'mamba-package',
+    'conda', 'conda-build', 'conda-convert', 'conda-debug', 'conda-develop',
+    'conda-env', 'conda-index', 'conda-inspect', 'conda-metapackage',
+    'conda-render', 'conda-skeleton',
+):
+    rm_any(conda / 'bin' / exe)
+
+for pattern in ('libopenblas*', 'libgfortran*', 'libquadmath*', 'libmamba*', 'libLIEF*', '*.a'):
+    for p in list((conda / 'lib').glob(pattern)):
+        rm_any(p)
+
+keep_prefixes = (
+    'pip',
+    'setuptools',
+    'wheel',
+    'certifi',
+    '_distutils_hack',
+    'distutils-precedence.pth',
+    'pkg_resources',
+)
+sp = conda / 'lib/python3.11/site-packages'
+for entry in list(sp.iterdir()):
+    if any(
+        entry.name == k or entry.name.startswith(k + '-') or entry.name.startswith(k + '.')
+        for k in keep_prefixes
+    ):
+        continue
+    rm_any(entry)
+PRUNE_PY
+
+rm -rf /root/.cache /tmp/* /var/tmp/*
+DOCKER_PRUNE_CONDA_SH
+
+# Stage 2: clean Ubuntu 22.04 runtime image without the 3.07 GB compressed
+# base /opt/conda PyTorch+CUDA layer.
+FROM docker.io/library/ubuntu@sha256:b682e31336cc8e0a73ed91ab32b7a95e32591c5ff09994490a20accf9b3600f9
+
+LABEL com.nvidia.volumes.needed="nvidia_driver"
+LABEL org.opencontainers.image.source="https://github.com/zealous2020/minimax-h3-denomix-runtime"
+LABEL org.opencontainers.image.description="Prebaked open-source ComfyUI + PyTorch cu130 runtime archive for MiniMax H3 DenoMix"
+LABEL org.opencontainers.image.licenses="MIT"
+
+ENV NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility \
+    LD_LIBRARY_PATH=/usr/local/nvidia/lib:/usr/local/nvidia/lib64 \
+    PATH=/usr/local/nvidia/bin:/usr/local/cuda/bin:/opt/conda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+RUN <<'DOCKER_RUNTIME_OS_SH'
+set -eux
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    procps \
+    openssh-server \
+    xz-utils \
+    libjpeg-dev \
+    libpng-dev \
+    libxcb1 \
+    libgl1 \
+    libglib2.0-0 \
+    libsm6 \
+    libice6 \
+    libxext6 \
+    libxrender1 \
+    libfontconfig1 \
+    ffmpeg \
+    build-essential
+mkdir -p /run/sshd /workspace
+rm -f /etc/ssh/ssh_host_*
+apt-get clean
+rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+DOCKER_RUNTIME_OS_SH
+
+COPY --from=0 /opt/conda /opt/conda
+
+RUN <<'DOCKER_RUNTIME_VERIFY_SH'
+set -eux
+
+for bin_name in bash tar sha256sum pgrep curl ffmpeg ffprobe gcc g++ sshd ssh-keygen; do
+    command -v "${bin_name}" >/dev/null
+done
+for hostkey in /etc/ssh/ssh_host_*; do
+    if [ -e "${hostkey}" ]; then
+        echo "unexpected baked SSH host keys in public runtime image: ${hostkey}" >&2
+        exit 1
+    fi
+done
+
+python3 -B -s - <<'VERIFY_PY'
+import bz2
+import ctypes
+import ensurepip
+import hashlib
+import json
+import lzma
+import shutil
+import sqlite3
+import ssl
+import subprocess
+import sys
+import sysconfig
+import tarfile
+import tempfile
+import urllib.request
+import uuid
+import venv
+import zipfile
+import zlib
+from pathlib import Path
+
+assert sys.version_info[:2] == (3, 11), sys.version
+assert Path(sys.executable).resolve(strict=True) == Path('/opt/conda/bin/python3.11'), sys.executable
+
+for soname in (
+    'libxcb.so.1',
+    'libGL.so.1',
+    'libglib-2.0.so.0',
+    'libSM.so.6',
+    'libICE.so.6',
+    'libXext.so.6',
+    'libXrender.so.1',
+    'libfontconfig.so.1',
+):
+    ctypes.CDLL(soname)
+
+vp = ssl.get_default_verify_paths()
+assert vp.cafile and Path(vp.cafile).is_file(), vp
+ssl.create_default_context()
+
+inc = Path(sysconfig.get_paths()['include'])
+assert (inc / 'Python.h').is_file(), inc
+cc = str(Path(shutil.which('gcc')).resolve(strict=True))
+with tempfile.TemporaryDirectory(prefix='pyext-probe-') as d:
+    c_src = Path(d) / 'extprobe.c'
+    so_out = Path(d) / 'extprobe.so'
+    c_src.write_text(
+        '#include <Python.h>\n'
+        'static PyMethodDef M[] = {{NULL, NULL, 0, NULL}};\n'
+        'static struct PyModuleDef D = {PyModuleDef_HEAD_INIT, "extprobe", NULL, -1, M};\n'
+        'PyMODINIT_FUNC PyInit_extprobe(void) { return PyModule_Create(&D); }\n',
+        encoding='utf-8',
+    )
+    subprocess.run([cc, '-shared', '-fPIC', f'-I{inc}', str(c_src), '-o', str(so_out)], check=True)
+    assert so_out.is_file()
+VERIFY_PY
+
+rm -rf /root/.cache /tmp/* /var/tmp/*
+DOCKER_RUNTIME_VERIFY_SH
+
+WORKDIR /workspace
+
+COPY --from=0 /opt/minimax-denomix-prebake /opt/minimax-denomix-prebake
+
+CMD ["/bin/bash"]
