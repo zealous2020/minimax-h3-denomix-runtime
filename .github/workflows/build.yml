@@ -45,7 +45,7 @@ jobs:
           BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
         run: |
           set -euxo pipefail
-          IMAGE_TAG="ghcr.io/zealous2020/minimax-h3-denomix-runtime:cu130-slim-zstd-v2"
+          IMAGE_TAG="ghcr.io/zealous2020/minimax-h3-denomix-runtime:cu130-slim-zstd-v3"
           docker buildx build \
             --platform linux/amd64 \
             --provenance=false \

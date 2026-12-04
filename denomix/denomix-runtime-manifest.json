@@ -57,11 +57,11 @@
     },
     {
       "name": "Comfyui_Minimax_h3_latent_Upscaler",
-      "version": "git-6a4b191e",
+      "version": "git-f34cadb1",
       "repository": "https://github.com/LBH-123-AI/Comfyui_Minimax_h3_latent_Upscaler",
-      "source_revision": "6a4b191e8af583b7c097f564690325f91d18c2e2",
-      "archive_sha256": "60f930196e2637dd90374ec004f21cbafce0e0d18e43cd08c6119362b97a1575",
-      "archive_bytes": 8881607
+      "source_revision": "f34cadb19f10fee7e36091b690cac39b4eb40573",
+      "archive_sha256": "26751e9c6eeedbd63e7ea6cc6383654b3e36bc74a29da5916f2e0c6cf838dd53",
+      "archive_bytes": 8939153
     }
   ],
   "historical_0_7_95": {
